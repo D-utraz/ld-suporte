@@ -1,3 +1,10 @@
+const whatsappNumber = "5551995861597";
+
+const contactForm = document.querySelector("#contactForm");
+const formStatus = document.querySelector("#formStatus");
+const menuToggle = document.querySelector(".menu-toggle");
+const siteNav = document.querySelector("#siteNav");
+const year = document.querySelector("#year");
 
 function buildMessage(data) {
   const name = String(data.get("name") || "").trim();
@@ -5,28 +12,39 @@ function buildMessage(data) {
   const details = String(data.get("message") || "").trim();
 
   return [
+    "Oi, Lorenzo! Tudo bem?",
     "",
-    `Meu nome é ${data.get("name")}.`,
-    `Quero falar sobre este serviço: ${data.get("project").toLowerCase()}.`,
     `Meu nome é ${name}.`,
     `Preciso de suporte para: ${equipment.toLowerCase()}.`,
     "",
-    data.get("message"),
     details,
   ].join("\n");
+}
+
+contactForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!contactForm.reportValidity()) return;
 
+  const data = new FormData(contactForm);
+  const message = buildMessage(data);
   const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-  const whatsappWindow = window.open(url, "_blank", "noopener,noreferrer");
-
-  if (whatsappWindow) {
-    formStatus.textContent = "Abrindo uma conversa no WhatsApp…";
-  } else {
-    formStatus.textContent = "O navegador bloqueou a nova janela. Use o link de WhatsApp nesta página.";
-  }
   formStatus.textContent = "Abrindo o WhatsApp com sua mensagem pronta…";
   window.open(url, "_blank", "noopener,noreferrer");
+});
+
+menuToggle?.addEventListener("click", () => {
+  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-expanded", String(!isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Abrir menu" : "Fechar menu");
+  siteNav?.classList.toggle("is-open", !isOpen);
+});
+
+siteNav?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    siteNav.classList.remove("is-open");
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Abrir menu");
+  });
 });
 
 document.addEventListener("click", (event) => {
