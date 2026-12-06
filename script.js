@@ -1,45 +1,50 @@
-﻿const whatsappNumber = "5551995861597";
+const whatsappNumber = "5551995861597";
 
 const contactForm = document.querySelector("#contactForm");
 const formStatus = document.querySelector("#formStatus");
+const menuToggle = document.querySelector(".menu-toggle");
+const siteNav = document.querySelector("#siteNav");
+const year = document.querySelector("#year");
 
 function buildMessage(data) {
   return [
     "Oi, Lorenzo! Tudo bem?",
     "",
     `Meu nome é ${data.get("name")}.`,
-    `Quero falar sobre este serviço: ${data.get("project")}.`,
+    `Quero falar sobre este serviço: ${data.get("project").toLowerCase()}.`,
     "",
     data.get("message"),
   ].join("\n");
 }
 
-async function copyMessage(message) {
-  if (!navigator.clipboard) {
-    return false;
-  }
-
-  await navigator.clipboard.writeText(message);
-  return true;
-}
-
-contactForm.addEventListener("submit", async (event) => {
+contactForm?.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const data = new FormData(contactForm);
   const message = buildMessage(data);
-  const encodedMessage = encodeURIComponent(message);
-  const isPlaceholder = whatsappNumber === "5551999999999";
+  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappWindow = window.open(url, "_blank", "noopener,noreferrer");
 
-  if (isPlaceholder) {
-    const copied = await copyMessage(message).catch(() => false);
-    formStatus.textContent = copied
-      ? "Mensagem copiada. Agora é só enviar pelo WhatsApp."
-      : "Mensagem pronta. Configure seu número no script.js.";
-    return;
+  if (whatsappWindow) {
+    formStatus.textContent = "Abrindo uma conversa no WhatsApp…";
+  } else {
+    formStatus.textContent = "O navegador bloqueou a nova janela. Use o link de WhatsApp nesta página.";
   }
-
-  const url = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
-  window.open(url, "_blank", "noopener,noreferrer");
-  formStatus.textContent = "Abrindo WhatsApp.";
 });
+
+menuToggle?.addEventListener("click", () => {
+  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-expanded", String(!isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Abrir menu" : "Fechar menu");
+  siteNav?.classList.toggle("is-open", !isOpen);
+});
+
+siteNav?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    siteNav.classList.remove("is-open");
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Abrir menu");
+  });
+});
+
+if (year) year.textContent = new Date().getFullYear();
